@@ -2,7 +2,7 @@
 import csv
 import json
 import time
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime
 from pathlib import Path
 
 import pyarrow as pa
@@ -111,7 +111,7 @@ def save_batch(rows):
     # the stream can send the same change more than once, keep one row per etag
     unique = list({r["etag"]: r for r in rows}.values())
     OUT_DIR.mkdir(parents=True, exist_ok=True)
-    name = datetime.now(timezone.utc).strftime("events_%Y%m%d_%H%M%S_%f.parquet")
+    name = datetime.now(UTC).strftime("events_%Y%m%d_%H%M%S_%f.parquet")
     pq.write_table(pa.Table.from_pylist(unique, schema=SCHEMA), OUT_DIR / name)
     write_alerts([r for r in unique if r["company_status"] in SERIOUS_STATUSES])
     print(f"Saved {len(unique)} events to {name} ({len(rows) - len(unique)} duplicates dropped)")
