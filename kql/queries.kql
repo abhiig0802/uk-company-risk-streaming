@@ -1,0 +1,17 @@
+// Events per minute
+company_events
+| summarize events = count() by bin(published_at, 1m)
+| render timechart
+
+// Companies by risk band
+company_latest
+| summarize companies = count() by risk_band
+
+// What makes a company high risk
+company_latest
+| where risk_band == "High"
+| summarize companies = count() by company_status, company_status_detail, accounts_overdue
+| order by companies desc
+
+// Current alerts
+RiskAlerts()

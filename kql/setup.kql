@@ -1,0 +1,14 @@
+// Latest record per company, kept up to date as new events arrive
+.create materialized-view with (backfill=true) company_latest on table company_events
+{
+    company_events
+    | summarize arg_max(timepoint, *) by company_number
+}
+
+// Companies currently in liquidation, administration or similar
+.create-or-alter function with (folder = "alerts") RiskAlerts() {
+    company_latest
+    | where company_status in ("liquidation", "administration", "receivership", "voluntary-arrangement", "insolvency-proceedings")
+    | project published_at, company_number, company_name, company_status, risk_score
+    | order by published_at desc
+}
